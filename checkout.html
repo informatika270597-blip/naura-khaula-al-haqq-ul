@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout — NOERA</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css?v=3"></head><body data-page="checkout"><div id="hdr"></div>
+<section class="ph1"><div class="wrap"><h1>CHECKOUT</h1></div></section><div class="wrap"><form id="cf" class="two" novalidate><div class="box"><h3>DATA PEMBELI</h3><div class="fm">
+<div class="full"><label>Nama Lengkap *</label><input id="nama" autocomplete="name"><div class="er" id="e-nama"></div></div>
+<div><label>Nomor Telepon *</label><input id="telp" inputmode="tel" placeholder="08xxxxxxxxxx"><div class="er" id="e-telp"></div></div>
+<div><label>Email *</label><input id="email" type="email"><div class="er" id="e-email"></div></div>
+<div class="full"><label>Alamat Lengkap *</label><input id="alamat"><div class="er" id="e-alamat"></div></div>
+<div><label>Kota *</label><input id="kota"><div class="er" id="e-kota"></div></div>
+<div><label>Kecamatan *</label><input id="kec"><div class="er" id="e-kec"></div></div>
+<div><label>Kode Pos *</label><input id="pos" inputmode="numeric" maxlength="5"><div class="er" id="e-pos"></div></div>
+<div class="full"><label>Catatan Pesanan (opsional)</label><textarea id="cat" rows="2"></textarea></div></div>
+<h3 style="margin:22px 0 12px">PENGIRIMAN</h3><label class="ch"><input type="radio" name="ship" value="regular" checked>Regular Delivery (3-5 hari)<span>Rp20.000</span></label><label class="ch"><input type="radio" name="ship" value="express">Express Delivery (1-2 hari)<span>Rp45.000</span></label>
+<h3 style="margin:22px 0 12px">PEMBAYARAN (SIMULASI)</h3><label class="ch"><input type="radio" name="pay" value="Transfer Bank" checked>Transfer Bank</label><label class="ch"><input type="radio" name="pay" value="Cash on Delivery">Cash on Delivery</label><label class="ch"><input type="radio" name="pay" value="E-Wallet">E-Wallet</label></div>
+<div class="box"><h3>RINGKASAN PESANAN</h3><div id="sm"></div><button class="btn" type="submit">PLACE ORDER</button><a class="btn ghost" href="cart.html">BACK TO BAG</a></div></form></div>
+<div id="ftr"></div><script src="js/products.js?v=3"></script><script src="js/script.js?v=3"></script><script src="js/checkout.js?v=3"></script></body></html>
