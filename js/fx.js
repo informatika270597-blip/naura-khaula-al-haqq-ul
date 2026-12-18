@@ -1,0 +1,35 @@
+/* Efek & suara: gerbang PLAY, musik latar, transisi halaman, animasi keranjang, progres scroll */
+(()=>{const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,PG=document.body.dataset.page;
+const KEY='noera_audio',SRCS={home:'assets/backsound/backsound_halaman_beranda.mp3',shop:'assets/backsound/backsound_halaman_produk.mp3'},SFX='assets/backsound/backsound_saat_menekan_tombol_halaman_produk.mp3',HOMEPG=['home','about','story','wishlist','contact','info'];
+let st={on:false,vol:.35,sfx:true,sel:'auto',t:{}};try{Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const au=new Audio();au.loop=true;au.preload='auto';let cur='',waiting=false;
+const trk=()=>st.sel=='auto'?(HOMEPG.includes(PG)?'home':'shop'):st.sel;
+const save=()=>{try{if(cur)st.t[cur]=au.currentTime||0;localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+function setup(){const k=trk();if(cur==k)return;if(cur)save();cur=k;au.src=SRCS[k];au.addEventListener('loadedmetadata',()=>{const t=st.t[k]||0;if(t>0&&t<au.duration-2)try{au.currentTime=t}catch(e){}},{once:true})}
+function ui(){const p=st.on&&!au.paused;$('#mus')&&$('#mus').classList.toggle('playing',p);$('#mus')&&$('#mus').setAttribute('aria-pressed',st.on);$('#mOn')&&($('#mOn').checked=st.on)}
+async function play(){if(!st.on)return;setup();au.volume=st.vol;try{await au.play();waiting=false}catch(e){waiting=true}ui()}
+function toggle(v){st.on=v==null?!st.on:v;save();if(st.on)play();else{au.pause();ui()}}
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{if(waiting&&st.on)play()},{passive:true}));
+setInterval(()=>{if(!au.paused)save()},2000);addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){au.pause();save();ui()}else if(st.on)play()});
+function fly(d){if(RM)return;const bag=$('a[aria-label="Bag"]');if(!bag)return;const el=d.el;let img=null;if(el&&el.closest){const c=el.closest('.card');img=c?$('.ph img',c):$('.dt .main img')}if(!img)img=$('.dt .main img');
+const bb=bag.getBoundingClientRect(),f=document.createElement('img');let r={left:innerWidth/2-40,top:innerHeight/2-50,width:80,height:100};if(img){const q=img.getBoundingClientRect();r={left:q.left,top:q.top,width:q.width,height:q.height};f.src=img.currentSrc||img.src}else f.src=prod(d.id).img;
+f.className='fly';Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});document.body.appendChild(f);
+const dx=bb.left+bb.width/2-(r.left+r.width/2),dy=bb.top+bb.height/2-(r.top+r.height/2);
+f.animate([{transform:'translate(0,0) scale(1)',opacity:1,offset:0},{transform:`translate(${dx*.12}px,${dy*.12-70}px) scale(.55) rotate(-6deg)`,opacity:1,offset:.35},{transform:`translate(${dx}px,${dy}px) scale(.07) rotate(14deg)`,opacity:.35,offset:1}],{duration:850,easing:'cubic-bezier(.5,0,.75,.4)'}).onfinish=()=>{f.remove();bag.classList.add('bump');setTimeout(()=>bag.classList.remove('bump'),600)}}
+addEventListener('noera:added',e=>{if(st.on&&st.sfx){const s=new Audio(SFX);s.volume=.3;s.play().catch(()=>{})}fly(e.detail||{})});
+window.pageGo=url=>{if(RM){location.href=url;return}try{sessionStorage.setItem('noera_vt','1')}catch(e){}document.documentElement.classList.add('vt-out');setTimeout(()=>{location.href=url},480);setTimeout(()=>document.documentElement.classList.remove('vt-out'),3500)};
+addEventListener('pageshow',e=>{if(e.persisted)document.documentElement.classList.remove('vt-out')});
+document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const a=e.target.closest('a[href]');if(!a||a.target||a.hasAttribute('download')||a.hasAttribute('data-no-vt'))return;let u;try{u=new URL(a.href,location.href)}catch(x){return}if(u.protocol!==location.protocol||u.origin!==location.origin)return;if(u.pathname===location.pathname&&u.search===location.search)return;e.preventDefault();pageGo(u.href)});
+function gate(){if(PG!=='home')return;try{if(sessionStorage.getItem('noera_gate'))return}catch(e){}
+const g=document.createElement('div');g.className='gate';g.innerHTML=`<i class="gl"></i><i class="gr"></i><div class="gin">${LOGO('#EBE3D5')}<p class="gtag">MODERN ESSENTIALS. TIMELESS CONFIDENCE.</p><button class="gbtn" id="gP">▶&nbsp; ENTER WITH MUSIC</button><button class="glink" id="gM">Continue without sound</button><small>Best experienced with sound on</small></div>`;document.body.appendChild(g);document.documentElement.classList.add('gated');
+const go=m=>{try{sessionStorage.setItem('noera_gate','1')}catch(e){}toggle(m);g.classList.add('open');document.documentElement.classList.remove('gated');setTimeout(()=>g.remove(),1300)};$('#gP').onclick=()=>go(true);$('#gM').onclick=()=>go(false)}
+document.addEventListener('DOMContentLoaded',()=>{const ic=$('.ic');if(ic){ic.insertAdjacentHTML('afterbegin',`<div class="musw"><button id="mus" aria-label="Musik latar" title="Musik (tekan M)"><span class="note">♪</span><span class="eq"><i></i><i></i><i></i></span></button><button id="musm" aria-label="Pengaturan musik">▾</button></div>`);
+document.body.insertAdjacentHTML('beforeend',`<div class="musp" id="musp"><h4>BACKSOUND</h4><label class="r2"><span>Musik</span><input type="checkbox" id="mOn"></label><label class="r2"><span>Volume</span><input type="range" id="mVol" min="0" max="100"></label><label class="r2"><span>Lagu</span><select id="mSel"><option value="auto">Otomatis</option><option value="home">Tema Beranda</option><option value="shop">Tema Koleksi</option></select></label><label class="r2"><span>Suara keranjang</span><input type="checkbox" id="mSfx"></label><small>Tekan M untuk nyala/mati.</small></div>`);
+$('#mus').onclick=()=>toggle();$('#musm').onclick=e=>{e.stopPropagation();$('#musp').classList.toggle('open')};document.addEventListener('click',e=>{if(!e.target.closest('#musp,#musm'))$('#musp').classList.remove('open')});
+$('#mOn').onchange=e=>toggle(e.target.checked);$('#mVol').value=st.vol*100;$('#mVol').oninput=e=>{st.vol=e.target.value/100;au.volume=st.vol;save()};$('#mSel').value=st.sel;$('#mSel').onchange=e=>{save();st.sel=e.target.value;cur='';if(st.on){au.pause();play()}save()};$('#mSfx').checked=st.sel!==undefined&&st.sfx;$('#mSfx').onchange=e=>{st.sfx=e.target.checked;save()};
+addEventListener('keydown',e=>{if(e.key.toLowerCase()=='m'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!e.metaKey&&!e.ctrlKey&&!e.altKey)toggle()})}
+const sp=document.createElement('div');sp.className='sprog';sp.innerHTML='<u></u>';document.body.appendChild(sp);const tp=document.createElement('button');tp.className='totop';tp.setAttribute('aria-label','Ke atas');tp.textContent='↑';tp.onclick=()=>scrollTo({top:0,behavior:'smooth'});document.body.appendChild(tp);
+const onS=()=>{const h=document.documentElement.scrollHeight-innerHeight;sp.firstChild.style.width=(h>0?scrollY/h*100:0)+'%';tp.classList.toggle('show',scrollY>600)};addEventListener('scroll',onS,{passive:true});onS();
+gate();if(st.on)play();ui()})})();

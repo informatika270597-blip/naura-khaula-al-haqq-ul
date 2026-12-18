@@ -1,0 +1,5 @@
+function pageContact(){const f=$('#cf2');if(!f)return;const R={cn:v=>v.trim().length>=3||'Nama minimal 3 karakter',ce:v=>/^\S+@\S+\.\S+$/.test(v)||'Email tidak valid',cs:v=>!!v||'Pilih subjek',cm:v=>v.trim().length>=10||'Pesan minimal 10 karakter'};
+const chk=k=>{const r=R[k]($('#'+k).value);$('#e-'+k).textContent=r===true?'':r;return r===true};Object.keys(R).forEach(k=>$('#'+k).addEventListener('blur',()=>chk(k)));
+f.onsubmit=e=>{e.preventDefault();if(!Object.keys(R).map(chk).every(Boolean)){toast('Lengkapi data yang wajib diisi');return}
+let L=[];try{L=JSON.parse(localStorage.getItem('noera_messages'))||[]}catch(x){}L.unshift({nama:$('#cn').value.trim(),email:$('#ce').value,subjek:$('#cs').value,pesan:$('#cm').value.trim(),tgl:new Date().toLocaleString('id-ID')});try{localStorage.setItem('noera_messages',JSON.stringify(L))}catch(x){}
+f.parentElement.innerHTML=`<div class="ctr" style="padding:40px 10px"><div class="ok">✓</div><h2 class="st">PESAN TERKIRIM</h2><p class="sub">Terima kasih, ${L[0].nama.split(' ')[0]}! Tim Noera akan membalas ke ${L[0].email} secepatnya.</p><a class="btn" href="produk.html">CONTINUE SHOPPING</a></div>`}}
